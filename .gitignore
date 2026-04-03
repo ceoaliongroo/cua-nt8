@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 *.egg-info/
+.playwright-cli/
 
 data/captures/*
 data/runs/*
