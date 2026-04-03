@@ -94,6 +94,8 @@ Nota del MVP:
 
 - En esta version la seleccion de activo intenta primero click izquierdo sobre la fila visible del `Market Analyzer` usando OCR local del panel izquierdo.
 - Si algun chart queda desfasado despues de ese click, el flujo lo corrige de forma individual para que las cuatro temporalidades queden alineadas antes de capturar.
+- El comando `scenario` guarda solo la foto combinada de las cuatro temporalidades `before` y `after` por activo.
+- Antes de cada foto, espera a que no aparezca `Loading` en los charts.
 
 Ejemplos de especificacion aceptados:
 

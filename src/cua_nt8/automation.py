@@ -60,6 +60,28 @@ def capture_workspace(charts: list[ChartRegion], output_path: Path) -> str:
     return str(output_path)
 
 
+def wait_until_charts_ready(charts: list[ChartRegion], timeout_seconds: float = 60.0) -> None:
+    rect = union_rect([chart.rect for chart in charts])
+    engine = RapidOCR()
+    deadline = time.time() + timeout_seconds
+    clear_streak = 0
+
+    while time.time() < deadline:
+        screenshot = ImageGrab.grab(bbox=rect.as_bbox(), all_screens=True)
+        result, _ = engine(np.array(screenshot))
+        texts = [re.sub(r"[^A-Z]", "", str(item[1]).upper()) for item in (result or [])]
+        loading_tokens = [text for text in texts if text in {"LOADING", "LOADING"} or text.startswith("LOADING")]
+        if loading_tokens:
+            clear_streak = 0
+        else:
+            clear_streak += 1
+            if clear_streak >= 2:
+                return
+        time.sleep(0.6)
+
+    raise RuntimeError("Charts did not finish loading before capture.")
+
+
 def union_rect(rects: list[Rect]) -> Rect:
     return Rect(
         left=min(rect.left for rect in rects),
@@ -117,6 +139,8 @@ def find_market_row(result, offset_x: int, offset_y: int, spec: dict[str, str | 
         xs = [point[0] for point in box]
         center_x = offset_x + int(sum(xs) / len(xs))
         center_y = offset_y + int(sum(ys) / len(ys))
+        if not suffix_aliases:
+            row_score = max(row_score, 100000 - center_y)
         if row_score > best_score:
             best_score = row_score
             best = (center_x, center_y, norm)

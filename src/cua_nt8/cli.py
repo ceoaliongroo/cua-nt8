@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from cua_nt8.automation import capture_workspace, move_weekly_back, reset_weekly_to_latest, select_asset
+from cua_nt8.automation import capture_workspace, move_weekly_back, reset_weekly_to_latest, select_asset, wait_until_charts_ready
 from cua_nt8.capture import infer_asset_name, make_run_paths, save_chart_captures, save_workspace_artifacts, today_string
 from cua_nt8.config import DEFAULT_CAPTURES_DIR, DEFAULT_CONFIG_PATH, DEFAULT_DB_PATH, DEFAULT_RUNS_DIR, load_config
 from cua_nt8.layout import resolve_workspace_regions
@@ -78,7 +78,6 @@ def main() -> None:
             result = run_scenario(
                 config=config,
                 runs_root=args.runs_root,
-                captures_root=args.captures_root,
                 assets=args.assets,
                 trade_date=args.date,
                 weekly_bars_back=args.weekly_bars_back,
@@ -273,7 +272,6 @@ def run_scenario(
     *,
     config: dict,
     runs_root: Path,
-    captures_root: Path,
     assets: list[str],
     trade_date: str,
     weekly_bars_back: int,
@@ -300,61 +298,23 @@ def run_scenario(
         charts = select_asset(asset, config)
         reset_weekly_to_latest(asset)
         charts = _resolve_workspace(config, [f"Chart - {asset}"])["charts"]
+        wait_until_charts_ready(charts)
 
         before_workspace = scenario_run.run_dir / f"{asset}_{trade_date}_workspace_before.png"
         capture_workspace(charts, before_workspace)
-        before_captures = save_chart_captures(
-            charts=charts,
-            output_root=captures_root,
-            asset=asset,
-            trade_date=trade_date,
-            run_id=scenario_run.run_id,
-            phase="before",
-        )
-        for capture in before_captures:
-            insert_capture(
-                connection,
-                run_id=scenario_run.run_id,
-                chart_id=capture["chart_id"],
-                label=capture["label"],
-                phase="before",
-                asset=asset,
-                trade_date=trade_date,
-                path=capture["path"],
-            )
 
         move_weekly_back(asset, weekly_bars_back)
         charts_after = _resolve_workspace(config, [f"Chart - {asset}"])["charts"]
+        wait_until_charts_ready(charts_after)
 
         after_workspace = scenario_run.run_dir / f"{asset}_{trade_date}_workspace_after_weekly_back.png"
         capture_workspace(charts_after, after_workspace)
-        after_captures = save_chart_captures(
-            charts=charts_after,
-            output_root=captures_root,
-            asset=asset,
-            trade_date=trade_date,
-            run_id=scenario_run.run_id,
-            phase="after",
-        )
-        for capture in after_captures:
-            insert_capture(
-                connection,
-                run_id=scenario_run.run_id,
-                chart_id=capture["chart_id"],
-                label=capture["label"],
-                phase="after",
-                asset=asset,
-                trade_date=trade_date,
-                path=capture["path"],
-            )
 
         results.append(
             {
                 "asset": asset,
                 "workspace_before": str(before_workspace),
                 "workspace_after": str(after_workspace),
-                "captures_before": before_captures,
-                "captures_after": after_captures,
             }
         )
 
