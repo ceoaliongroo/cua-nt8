@@ -284,6 +284,49 @@ Mitigacion:
 - usar SQLite para eventos y metricas,
 - exigir versionado de reglas y skills.
 
+## Buenas practicas externas incorporadas
+
+### 1) Inspeccion antes de automatizacion
+- Antes de automatizar NT8 hay que inspeccionar el arbol de controles y no depender solo de coordenadas o vision.
+- Si `Inspect.exe` o Accessibility Insights muestran mejor la jerarquia que herramientas Win32 clasicas, la base debe ser `UI Automation`.
+- Solo cuando un control o canvas no exponga bien accesibilidad conviene caer a mouse, teclado y validacion visual.
+
+Implicacion para este proyecto:
+- El Market Analyzer, menus, ventanas y botones deben resolverse primero por `UIA`.
+- Los charts, overlays VWAP, desviaciones y rectangulos de area previa probablemente requeriran capa visual adicional.
+
+### 2) Separar control estructurado de percepcion visual
+- La mejor estabilidad en Windows suele venir de una arquitectura hibrida: selectores/control tree para navegar y vision para interpretar charts y overlays.
+- Este proyecto no debe empezar como "screen bot" puro.
+
+Implicacion para este proyecto:
+- Skill de foco, seleccion de instrumento, menu y workspace: preferencia UIA.
+- Skill de lectura de temporalidades, VWAP, areas de valor y evidencia: preferencia captura + interpretacion multimodal.
+
+### 3) Verificacion despues de cada accion
+- Las acciones criticas deben ser cortas, verificables y con evidencia antes de continuar.
+- Un scroll, drag o cambio de fecha no debe encadenarse a la siguiente accion sin comprobar que el chart quedo en el estado esperado.
+
+Implicacion para este proyecto:
+- Cada skill debe terminar con una verificacion visible o estructurada.
+- Toda accion relevante debe dejar screenshot, metadata y resultado.
+
+### 4) Feedback humano como parte del sistema
+- En interfaces complejas, las primeras versiones deben registrar discrepancias entre lo que cree el agente y lo que confirma el operador.
+- Las correcciones repetidas deben convertirse en reglas versionadas o ejemplos reutilizables.
+
+Implicacion para este proyecto:
+- El aprendizaje inicial debe ser supervisado.
+- Las narrativas de chart y las correcciones del operador deben persistirse en Markdown y SQLite.
+
+### 5) Audio solo si aporta trazabilidad
+- Si se agrega voz, la arquitectura recomendada para flujos operativos suele ser audio a texto, decision estructurada y, opcionalmente, respuesta hablada.
+- Esto facilita auditoria, correccion y versionado mejor que una interaccion solo por audio.
+
+Implicacion para este proyecto:
+- Para entrenamiento y feedback, conviene priorizar texto estructurado o audio transcrito.
+- El video debe reservarse para casos de layout ambiguo o movimientos complejos del chart.
+
 ## Decision arquitectonica recomendada
 Para esta etapa, la mejor base es una arquitectura hibrida:
 - Markdown para conocimiento, reglas y skills.
@@ -299,3 +342,20 @@ Si el proyecto crece hacia multiples maquinas o equipos, se puede migrar la capa
 3. Implementar la fase 0: deteccion del workspace y de los 4 charts.
 4. Anadir captura de prueba con naming convention.
 5. Incorporar feedback humano para corregir el mapa del workspace.
+
+## Referencias y repositorios de apoyo
+
+### Documentacion y guias
+- Accessibility Insights for Windows: https://accessibilityinsights.io/docs/windows/getstarted/setup/
+- pywinauto Getting Started: https://airelil-pywinauto.readthedocs.io/en/latest/getting_started.html
+- Windows Application Driver: https://microsoft.github.io/WinAppDriver/index.html
+- OpenAI Voice Agents guide: https://developers.openai.com/api/docs/guides/voice-agents
+
+### Papers y sistemas relacionados
+- UFO: A UI-Focused Agent for Windows OS Interaction: https://arxiv.org/abs/2402.07939
+
+### Repositorios de referencia
+- microsoft/UFO: https://github.com/microsoft/UFO
+- pywinauto/pywinauto: https://github.com/pywinauto/pywinauto
+- microsoft/WinAppDriver: https://github.com/microsoft/WinAppDriver
+- microsoft/accessibility-insights-windows: https://github.com/microsoft/accessibility-insights-windows
