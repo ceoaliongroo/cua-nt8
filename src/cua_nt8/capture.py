@@ -49,6 +49,7 @@ def save_workspace_artifacts(
         "market_analyzer_rect": _rect_to_dict(market_rect) if market_rect is not None else None,
         "charts": [
             {
+                "hwnd": chart.hwnd,
                 "chart_id": chart.chart_id,
                 "label": chart.label,
                 "color_hint": chart.color_hint,
@@ -83,6 +84,7 @@ def save_chart_captures(
         grab_rect(chart.rect).save(path)
         captures.append(
             {
+                "hwnd": chart.hwnd,
                 "chart_id": chart.chart_id,
                 "label": chart.label,
                 "path": str(path),

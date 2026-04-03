@@ -40,6 +40,7 @@ def resolve_workspace_regions(windows: list[WindowInfo], config: dict, title_pat
     }
     charts = [
         ChartRegion(
+            hwnd=window.hwnd,
             chart_id=position_specs[position]["id"],
             label=position_specs[position]["label"],
             color_hint=position_specs[position].get("color_hint", ""),

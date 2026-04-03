@@ -171,6 +171,7 @@ def run_detect(*, config: dict, output_root: Path, connection, title_pattern_ove
         },
         "charts": [
             {
+                "hwnd": chart.hwnd,
                 "chart_id": chart.chart_id,
                 "label": chart.label,
                 "source_title": chart.source_title,

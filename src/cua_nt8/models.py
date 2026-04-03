@@ -40,6 +40,7 @@ class WindowInfo:
 
 @dataclass(frozen=True)
 class ChartRegion:
+    hwnd: int
     chart_id: str
     label: str
     color_hint: str

@@ -92,5 +92,13 @@ python -m cua_nt8 scenario NQ ZT --weekly-bars-back 65
 
 Nota del MVP:
 
-- En esta version la seleccion de activo se hace desde un chart vinculado, porque el `Market Analyzer` de NT8 se comporta como canvas custom y no expone una API de seleccion estable desde Windows.
-- El cambio sigue sincronizando las cuatro temporalidades visibles.
+- En esta version la seleccion de activo intenta primero click izquierdo sobre la fila visible del `Market Analyzer` usando OCR local del panel izquierdo.
+- Si algun chart queda desfasado despues de ese click, el flujo lo corrige de forma individual para que las cuatro temporalidades queden alineadas antes de capturar.
+
+Ejemplos de especificacion aceptados:
+
+```powershell
+python -m cua_nt8 scenario NQ ZT
+python -m cua_nt8 scenario NQJ26 ZTJ26
+python -m cua_nt8 scenario NQJUN26 ZTJUN26
+```
