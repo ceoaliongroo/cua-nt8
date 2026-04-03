@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+data/captures/*
+data/runs/*
+data/labels/*
+data/*.sqlite
+
+!data/captures/.gitkeep
+!data/runs/.gitkeep
+!data/labels/.gitkeep

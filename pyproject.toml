@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cua-nt8"
+version = "0.1.0"
+description = "Minimal CUA runner for NinjaTrader NT8 workspace detection and chart capture."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["Pillow>=11.0.0"]
+
+[project.scripts]
+cua-nt8 = "cua_nt8.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

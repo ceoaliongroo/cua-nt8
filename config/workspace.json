@@ -1,0 +1,40 @@
+{
+  "window": {
+    "chart_title_patterns": ["Chart -"],
+    "market_analyzer_title_patterns": ["Market Analyzer"],
+    "min_chart_width": 700,
+    "min_chart_height": 400
+  },
+  "capture": {
+    "focus_window": true,
+    "settle_delay_ms": 600
+  },
+  "workspace": {
+    "positions": [
+      {
+        "id": "annual",
+        "label": "1440m_anual",
+        "position": "top_left",
+        "color_hint": "brown"
+      },
+      {
+        "id": "quarterly",
+        "label": "480m_trimestral",
+        "position": "top_right",
+        "color_hint": "neutral"
+      },
+      {
+        "id": "monthly",
+        "label": "120m_mensual",
+        "position": "bottom_left",
+        "color_hint": "blue"
+      },
+      {
+        "id": "weekly",
+        "label": "30m_semanal",
+        "position": "bottom_right",
+        "color_hint": "neutral"
+      }
+    ]
+  }
+}
