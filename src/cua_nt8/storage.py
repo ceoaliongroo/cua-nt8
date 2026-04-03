@@ -42,6 +42,7 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
             run_id TEXT NOT NULL,
             chart_id TEXT NOT NULL,
             label TEXT,
+            phase TEXT,
             asset TEXT NOT NULL,
             trade_date TEXT NOT NULL,
             path TEXT NOT NULL,
@@ -49,6 +50,9 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
         );
         """
     )
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(captures)")}
+    if "phase" not in columns:
+        connection.execute("ALTER TABLE captures ADD COLUMN phase TEXT")
     connection.commit()
 
 
@@ -97,16 +101,17 @@ def insert_capture(
     run_id: str,
     chart_id: str,
     label: str,
+    phase: str | None,
     asset: str,
     trade_date: str,
     path: str,
 ) -> None:
     connection.execute(
         """
-        INSERT INTO captures (run_id, chart_id, label, asset, trade_date, path)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO captures (run_id, chart_id, label, phase, asset, trade_date, path)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (run_id, chart_id, label, asset, trade_date, path),
+        (run_id, chart_id, label, phase, asset, trade_date, path),
     )
 
 

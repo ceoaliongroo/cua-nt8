@@ -43,6 +43,12 @@ python -m cua_nt8 capture --asset ES
 python -m cua_nt8 mvp --asset ES
 ```
 
+5. Ejecuta el flujo unificado por activo, con foto antes y despues del movimiento del semanal:
+
+```powershell
+python -m cua_nt8 scenario NQ ZT
+```
+
 ## Archivos generados
 
 - Deteccion y overlays: `data/runs/<run-id>/`
@@ -77,3 +83,14 @@ Ejecutar el MVP completo con activo forzado:
 ```powershell
 python -m cua_nt8 mvp --asset ES
 ```
+
+Ejecutar la secuencia completa para varios activos:
+
+```powershell
+python -m cua_nt8 scenario NQ ZT --weekly-bars-back 65
+```
+
+Nota del MVP:
+
+- En esta version la seleccion de activo se hace desde un chart vinculado, porque el `Market Analyzer` de NT8 se comporta como canvas custom y no expone una API de seleccion estable desde Windows.
+- El cambio sigue sincronizando las cuatro temporalidades visibles.

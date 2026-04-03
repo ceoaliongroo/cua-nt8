@@ -70,13 +70,15 @@ def save_chart_captures(
     asset: str,
     trade_date: str,
     run_id: str,
+    phase: str | None = None,
 ) -> list[dict[str, str]]:
     dated_dir = output_root / trade_date
     dated_dir.mkdir(parents=True, exist_ok=True)
     captures: list[dict[str, str]] = []
 
     for chart in charts:
-        filename = f"{_sanitize(asset)}_{trade_date}_{chart.chart_id}_{run_id}.png"
+        phase_suffix = f"_{phase}" if phase else ""
+        filename = f"{_sanitize(asset)}_{trade_date}_{chart.chart_id}{phase_suffix}_{run_id}.png"
         path = dated_dir / filename
         grab_rect(chart.rect).save(path)
         captures.append(
@@ -85,6 +87,7 @@ def save_chart_captures(
                 "label": chart.label,
                 "path": str(path),
                 "source_title": chart.source_title,
+                "phase": phase or "",
             }
         )
     return captures
